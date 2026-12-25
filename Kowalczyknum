@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kowalczyk Numizmatyka</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --card: #1a1a1a;
+      --gold: #d4af37;
+      --gold-dark: #b8860b;
+      --text: #f0e6d2;
+      --muted: #a89f8f;
+      --border: #2a2a2a;
+      --danger: #c0392b;
+      --success: #27ae60;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+    }
+
+    .logo span {
+      color: var(--text);
+      font-weight: 400;
+      font-size: 0.95rem;
+      margin-left: 0.4rem;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 0.9rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    #search {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 20px;
+      width: 180px;
+      font-size: 0.9rem;
+    }
+
+    #search:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .admin-btn {
+      background: var(--gold);
+      color: #000;
+      border: none;
+      padding: 0.45rem 1rem;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .admin-btn:hover {
+      background: var(--gold-dark);
+    }
+
+    /* Main */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .stats strong {
+      color: var(--gold);
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+    }
+
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: #222;
+      display: block;
+    }
+
+    .card-body {
+      padding: 0.9rem 1rem 1.1rem;
+    }
+
+    .card-type {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+      margin-bottom: 0.3rem;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .card-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(192, 57, 43, 0.9);
+      color: white;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .admin-mode .delete-btn {
+      display: flex;
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      background: #222;
+    }
+
+    .modal-body {
+      padding: 1.4rem;
+    }
+
+    .modal-body h2 {
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+    }
+
+    .modal-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    .modal-meta div span {
+      color: var(--muted);
+      display: block;
+      font-size: 0.8rem;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+
+    /* Admin Panel */
+    .admin-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .admin-panel.show {
+      display: block;
+    }
+
+    .admin-panel h3 {
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 0.8rem;
+    }
+
+    .btn {
+      padding: 0.5rem 1.2rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #000;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-dark);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* Login */
+    .login-box {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-width: 320px;
+      margin: 2rem auto;
+      text-align: center;
+    }
+
+    .login-box.show {
+      display: block;
+    }
+
+    .login-box input {
+      width: 100%;
+      margin: 0.8rem 0;
+    }
+
+    @media (max-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      #search {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Kowalczyk <span>Numizmatyka</span></div>
+    <div class="controls">
+      <button class="filter-btn active" data-filter="all">Wszystkie</button>
+      <button class="filter-btn" data-filter="moneta">Monety</button>
+      <button class="filter-btn" data-filter="banknot">Banknoty</button>
+      <input type="text" id="search" placeholder="Szukaj..." />
+      <button class="admin-btn" id="adminToggle">Panel admina</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Login -->
+    <div class="login-box" id="loginBox">
+      <h3 style="color:var(--gold);margin-bottom:0.5rem">Panel administracyjny</h3>
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:0.5rem">Hasło: admin123</p>
+      <input type="password" id="adminPass" placeholder="Wpisz hasło" />
+      <button class="btn btn-primary" id="loginBtn" style="width:100%">Zaloguj</button>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+      <h3>Dodaj nową pozycję</h3>
+      <form id="addForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Typ</label>
+            <select id="type" required>
+              <option value="moneta">Moneta</option>
+              <option value="banknot">Banknot</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nazwa / Nominał</label>
+            <input type="text" id="name" required placeholder="np. 5 złotych 1936" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Kraj</label>
+            <input type="text" id="country" required placeholder="np. Polska" />
+          </div>
+          <div class="form-group">
+            <label>Rok</label>
+            <input type="text" id="year" required placeholder="np. 1936" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Materiał / Stan</label>
+            <input type="text" id="material" placeholder="np. srebro / XF" />
+          </div>
+          <div class="form-group">
+            <label>URL zdjęcia (opcjonalnie)</label>
+            <input type="url" id="image" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>Opis</label>
+          <textarea id="description" placeholder="Dodatkowe informacje..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Dodaj do kolekcji</button>
+          <button type="button" class="btn btn-secondary" id="logoutBtn">Wyloguj</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="stats" id="stats"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none">Brak pozycji w kolekcji.</div>
+  </main>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <button class="close-modal" id="closeModal">×</button>
+      <img id="modalImg" src="" alt="" />
+      <div class="modal-body">
+        <h2 id="modalTitle"></h2>
+        <div class="modal-meta">
+          <div><span>Typ</span><strong id="modalType"></strong></div>
+          <div><span>Kraj</span><strong id="modalCountry"></strong></div>
+          <div><span>Rok</span><strong id="modalYear"></strong></div>
+          <div><span>Materiał / Stan</span><strong id="modalMaterial"></strong></div>
+        </div>
+        <p id="modalDesc" style="color:var(--muted);font-size:0.95rem"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== DANE ==========
+    const STORAGE_KEY = 'kowalczyk_numizmatyka';
+    const ADMIN_PASS = 'admin123';
+
+    const defaultItems = [
+      {
+        id: 1,
+        type: 'moneta',
+        name: '5 złotych – Józef Piłsudski',
+        country: 'Polska',
+        year: '1934',
+        material: 'Srebro, XF',
+        description: 'Piękna moneta okolicznościowa z wizerunkiem Marszałka.',
+        image: 'https://placehold.co/400x300/1a1a1a/d4af37?text=5+zł+1934'
+      },
+      {
+        id: 2,
+        type: 'moneta',
+        name: '10 złotych – Chopin',
+        country: 'Polska',
+        year: '1974',
+        material: 'Srebro, UNC',
+        description: 'Moneta kolekcjonerska z serii wielkich Polaków.',
+        image: 'https://placehold.co/400x300/1a1a1a/d4af37?text=10+zł+Chopin'
+      },
+      {
+        id: 3,
+        type: 'banknot',
+        name: '100 złotych – Władysław Łokietek',
+        country: 'Polska',
+        year: '1982',
+        material: 'Papier, VF',
+        description: 'Klasyczny banknot z serii „Wielcy Polacy”.',
+        image: 'https://placehold.co/400x300/1a1a1a/d4af37?text=100+zł+1982'
+      },
+      {
+        id: 4,
+        type: 'banknot',
+        name: '50 złotych – Karol Świerczewski',
+        country: 'Polska',
+        year: '1975',
+        material: 'Papier, XF',
+        description: 'Banknot z okresu PRL.',
+        image: 'https://placehold.co/400x300/1a1a1a/d4af37?text=50+zł+1975'
+      },
+      {
+        id: 5,
+        type: 'moneta',
+        name: '2 złote – Zygmunt III Waza',
+        country: 'Polska',
+        year: '1933',
+        material: 'Srebro, VF',
+        description: 'Moneta obiegowa II RP.',
+        image: 'https://placehold.co/400x300/1a1a1a/d4af37?text=2+zł+1933'
+      },
+      {
+        id: 6,
+        type: 'banknot',
+        name: '20 złotych – Traugutt',
+        country: 'Polska',
+        year: '1982',
+        material: 'Papier, UNC',
+        description: 'Ładnie zachowany egzemplarz.',
+        image: 'https://placehold.co/400x300/1a1a1a/d4af37?text=20+zł+Traugutt'
+      }
+    ];
+
+    let items = [];
+    let currentFilter = 'all';
+    let isAdmin = false;
+
+    // ========== FUNKCJE ==========
+    function loadItems() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        items = JSON.parse(saved);
+      } else {
+        items = [...defaultItems];
+        saveItems();
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function render() {
+      const grid = document.getElementById('grid');
+      const empty = document.getElementById('empty');
+      const stats = document.getElementById('stats');
+      const search = document.getElementById('search').value.toLowerCase();
+
+      let filtered = items.filter(item => {
+        const matchFilter = currentFilter === 'all' || item.type === currentFilter;
+        const matchSearch =
+          item.name.toLowerCase().includes(search) ||
+          item.country.toLowerCase().includes(search) ||
+          item.year.includes(search);
+        return matchFilter && matchSearch;
+      });
+
+      const coins = items.filter(i => i.type === 'moneta').length;
+      const notes = items.filter(i => i.type === 'banknot').length;
+      stats.innerHTML = `
+        <div>Razem: <strong>${items.length}</strong></div>
+        <div>Monety: <strong>${coins}</strong></div>
+        <div>Banknoty: <strong>${notes}</strong></div>
+      `;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="card" data-id="${item.id}">
+          <button class="delete-btn" data-id="${item.id}" title="Usuń">×</button>
+          <img src="${item.image || 'https://placehold.co/400x300/1a1a1a/d4af37?text=Brak+zdjęcia'}" alt="${item.name}" />
+          <div class="card-body">
+            <div class="card-type">${item.type === 'moneta' ? 'Moneta' : 'Banknot'}</div>
+            <div class="card-title">${item.name}</div>
+            <div class="card-meta">${item.country} • ${item.year}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // Eventy kart
+      document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.classList.contains('delete-btn')) return;
+          openModal(Number(card.dataset.id));
+        });
+      });
+
+      // Eventy usuwania
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (confirm('Na pewno usunąć tę pozycję?')) {
+            items = items.filter(i => i.id !== Number(btn.dataset.id));
+            saveItems();
+            render();
+          }
+        });
+      });
+    }
+
+    function openModal(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('modalImg').src = item.image || 'https://placehold.co/400x300/1a1a1a/d4af37?text=Brak+zdjęcia';
+      document.getElementById('modalTitle').textContent = item.name;
+      document.getElementById('modalType').textContent = item.type === 'moneta' ? 'Moneta' : 'Banknot';
+      document.getElementById('modalCountry').textContent = item.country;
+      document.getElementById('modalYear').textContent = item.year;
+      document.getElementById('modalMaterial').textContent = item.material || '—';
+      document.getElementById('modalDesc').textContent = item.description || '';
+      document.getElementById('modal').classList.add('show');
+    }
+
+    // ========== EVENTY ==========
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById('search').addEventListener('input', render);
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      document.getElementById('modal').classList.remove('show');
+    });
+
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target.id === 'modal') {
+        document.getElementById('modal').classList.remove('show');
+      }
+    });
+
+    // Admin
+    document.getElementById('adminToggle').addEventListener('click', () => {
+      if (isAdmin) {
+        document.getElementById('adminPanel').classList.toggle('show');
+      } else {
+        document.getElementById('loginBox').classList.add('show');
+      }
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const pass = document.getElementById('adminPass').value;
+      if (pass === ADMIN_PASS) {
+        isAdmin = true;
+        document.body.classList.add('admin-mode');
+        document.getElementById('loginBox').classList.remove('show');
+        document.getElementById('adminPanel').classList.add('show');
+        document.getElementById('adminPass').value = '';
+      } else {
+        alert('Złe hasło');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      isAdmin = false;
+      document.body.classList.remove('admin-mode');
+      document.getElementById('adminPanel').classList.remove('show');
+    });
+
+    document.getElementById('addForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newItem = {
+        id: Date.now(),
+        type: document.getElementById('type').value,
+        name: document.getElementById('name').value.trim(),
+        country: document.getElementById('country').value.trim(),
+        year: document.getElementById('year').value.trim(),
+        material: document.getElementById('material').value.trim(),
+        description: document.getElementById('description').value.trim(),
+        image: document.getElementById('image').value.trim() || `https://placehold.co/400x300/1a1a1a/d4af37?text=${encodeURIComponent(document.getElementById('name').value.trim().slice(0, 20))}`
+      };
+      items.unshift(newItem);
+      saveItems();
+      document.getElementById('addForm').reset();
+      render();
+      alert('Dodano!');
+    });
+
+    // Start
+    loadItems();
+    render();
+  </script>
+</body>
+</html>
